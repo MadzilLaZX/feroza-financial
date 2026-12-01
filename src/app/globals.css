@@ -1,26 +1,177 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ------------------------------------------------------------------
+   Feroza Financial: design tokens (see docs/DESIGN-SYSTEM.md)
+   Brand anchor is the existing logo navy (#001E67).
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+
+  --color-ink: #0b1426;        /* obsidian, navy-leaning: dark sections, body text */
+  --color-ink-2: #121d33;      /* raised surface on dark */
+  --color-navy: #001e67;       /* logo navy: primary actions on light */
+  --color-navy-600: #12307f;
+  --color-ivory: #f7f6f2;      /* page background */
+  --color-paper: #ffffff;
+  --color-sand: #efeadf;       /* warm alternate background */
+  --color-champagne: #c5ab78;  /* accents on dark only (decorative) */
+  --color-champagne-ink: #7d6334; /* champagne for text on light, 4.9:1 on ivory */
+  --color-slate: #59636d;      /* secondary text on light, 5.9:1 on ivory */
+  --color-mist: #aab3c2;       /* secondary text on dark, 8.3:1 on ink */
+  --color-line: #e3dfd5;
+  --color-line-dark: #253049;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--color-navy); color: #fff; }
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .on-dark :focus-visible { outline-color: var(--color-champagne); }
+  summary { cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .container-x {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) { .container-x { padding-inline: 2.5rem; } }
+  @media (min-width: 1280px) { .container-x { padding-inline: 4rem; } }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+  }
+  .headline {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+  .accent-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .hairline { border-color: var(--color-line); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.8rem 1.4rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: -0.005em;
+    transition: background-color 0.25s var(--ease-out-soft), color 0.25s, border-color 0.25s, transform 0.25s var(--ease-out-soft);
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--color-navy); color: #fff; }
+  .btn-primary:hover { background: var(--color-navy-600); }
+  .btn-light { background: #fff; color: var(--color-ink); }
+  .btn-light:hover { background: var(--color-sand); }
+  .btn-ghost { border: 1px solid currentColor; color: inherit; }
+  .btn-ghost:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .btn .arrow { transition: transform 0.3s var(--ease-out-soft); }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.35s var(--ease-out-soft);
+  }
+  .link-underline:hover { background-size: 100% 1px; }
+}
+
+/* ------------------------------------------------------------------
+   Motion: CSS-only scroll reveal (progressive enhancement, no JS).
+   Content is fully visible where scroll-driven animations are unsupported
+   or when the visitor prefers reduced motion.
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+    .reveal-img img {
+      animation: reveal-scale linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+  .hero-in { animation: hero-in 0.9s var(--ease-out-soft) both; }
+  .hero-in-2 { animation: hero-in 0.9s 0.12s var(--ease-out-soft) both; }
+  .hero-in-3 { animation: hero-in 0.9s 0.24s var(--ease-out-soft) both; }
+}
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes reveal-scale {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #ece8de 25%, #f6f3ec 50%, #ece8de 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
 }
